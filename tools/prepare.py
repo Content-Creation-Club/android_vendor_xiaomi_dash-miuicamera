@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Prepare dash OS3.0.305 camera prebuilts from the existing APK work tree."""
+"""Prepare dash OS4.0.4 camera prebuilts from the existing APK work tree."""
 
 import argparse
 import hashlib
@@ -12,12 +12,12 @@ import zipfile
 
 import slow_motion
 
-ROOT = Path(__file__).resolve().parents[4]
-REPOSITORY = ROOT / "vendor/xiaomi/dash-miuicamera"
+ROOT = Path(__file__).absolute().parents[4]
+REPOSITORY = Path(__file__).resolve().parents[1]
 DEST = REPOSITORY / "prebuilts"
 INPUTS = REPOSITORY / "inputs"
 PATCHELF = ROOT / "prebuilts/extract-tools/linux-x86/bin/patchelf-0_18"
-UNUSED_GRAPHICS = "android.hardware.graphics.common-V6-ndk.so"
+UNUSED_GRAPHICS = "android.hardware.graphics.common-V7-ndk.so"
 PANORAMA_SPLIT = INPUTS / "panorama.apk"
 PANORAMA_MD5 = "3891f5ead83911e32d24b14c7ba7554b"
 PANORAMA_FUSED_MODULE = (
@@ -36,27 +36,128 @@ LIBRARIES = (
     "vendor.mediatek.hardware.camera.isphal-V1-ndk.so",
 )
 
-# OS3.0.305 stock resource table paths; apktool gives these resources full names.
+# OS4.0.4 stock resource table paths; apktool gives these resources full names.
 # ResourceLoader opens assets/obfu_res/<resource table path>, not res/ directly.
 ENCRYPTED_DRAWABLES = {
-    "8NF.png": "clear_subject_capture_image_res.png",
-    "4fk.xml": "ic_cv_logo.xml",
-    "2Pc.xml": "ic_cvtype_item_master.xml",
-    "RAu.xml": "ic_cvtype_item_master_top_menu.xml",
-    "U7A.xml": "ic_cvtype_item_other.xml",
-    "jd0.xml": "ic_cvtype_item_other_top_menu.xml",
-    "9cp.webp": "ic_west_coast_princess.webp",
-    "Gu2.webp": "ic_west_coast_queen.webp",
-    "E-c.xml": "polaroid_print_btn.xml",
+    '_Ty.webp': 'drawable/cv_type_popup_classic.webp',
+    'mDB.webp': 'drawable/cv_type_popup_default.webp',
+    'KaK.webp': 'drawable/cv_type_popup_natural.webp',
+    'T-X.webp': 'drawable/desc_id_photo_first.webp',
+    '1-g.webp': 'drawable/desc_id_photo_second.webp',
+    'ujn.webp': 'drawable/desc_id_photo_three.webp',
+    'xco.xml': 'drawable/find_best_photos_arrow.xml',
+    'Fzf.xml': 'drawable/find_best_photos_icon.xml',
+    'I3f.xml': 'drawable/ic_ai_posture_guide.xml',
+    '2zC.xml': 'drawable/ic_ai_posture_guide_on.xml',
+    'qmT.xml': 'drawable/ic_ai_smart_composition.xml',
+    'z6_.xml': 'drawable/ic_ai_smart_composition_on.xml',
+    'pkq.xml': 'drawable/ic_ai_smart_creation_tip.xml',
+    'mn4.xml': 'drawable/ic_ai_smart_creation_tip_new.xml',
+    'S-f.xml': 'drawable/ic_ai_smart_creation_tip_non_blur.xml',
+    'rrc.xml': 'drawable/ic_ai_smart_recommend.xml',
+    '7hu.xml': 'drawable/ic_ai_smart_recommend_on.xml',
+    'XDp.xml': 'drawable/ic_config_dual_video_merge.xml',
+    '_S3.xml': 'drawable/ic_config_dual_video_standalone.xml',
+    'b3I.xml': 'drawable/ic_config_portrait_center_off.xml',
+    '4fk.xml': 'drawable/ic_cv_logo.xml',
+    'r4s.xml': 'drawable/ic_cvtype_item_1_mm.xml',
+    'kcg.xml': 'drawable/ic_cvtype_item_1_top_mm.xml',
+    '4cg.xml': 'drawable/ic_cvtype_item_2_mm.xml',
+    'u2T.xml': 'drawable/ic_cvtype_item_2_top_mm.xml',
+    'Dmq1.xml': 'drawable/ic_cvtype_item_classic.xml',
+    '1jW.xml': 'drawable/ic_cvtype_item_classic_cn.xml',
+    'zZz.xml': 'drawable/ic_cvtype_item_classic_tc.xml',
+    '3gC.xml': 'drawable/ic_cvtype_item_classic_top_menu.xml',
+    'nYt.xml': 'drawable/ic_cvtype_item_classic_top_menu_cn.xml',
+    '1Fb.xml': 'drawable/ic_cvtype_item_classic_top_menu_halo.xml',
+    'XbB.xml': 'drawable/ic_cvtype_item_classic_top_menu_halo_cn.xml',
+    'ItB.xml': 'drawable/ic_cvtype_item_classic_top_menu_halo_tc.xml',
+    'wjA.xml': 'drawable/ic_cvtype_item_classic_top_menu_tc.xml',
+    '4et.xml': 'drawable/ic_cvtype_item_default.xml',
+    '-WG.xml': 'drawable/ic_cvtype_item_default_cn.xml',
+    'fwz.xml': 'drawable/ic_cvtype_item_default_tc.xml',
+    'nSC.xml': 'drawable/ic_cvtype_item_default_top_menu.xml',
+    'Kgd.xml': 'drawable/ic_cvtype_item_default_top_menu_cn.xml',
+    '6Ss.xml': 'drawable/ic_cvtype_item_default_top_menu_halo.xml',
+    '4EY.xml': 'drawable/ic_cvtype_item_default_top_menu_halo_cn.xml',
+    '66e.xml': 'drawable/ic_cvtype_item_default_top_menu_halo_tc.xml',
+    '8lX.xml': 'drawable/ic_cvtype_item_default_top_menu_tc.xml',
+    '2Pc.xml': 'drawable/ic_cvtype_item_master.xml',
+    'RAu.xml': 'drawable/ic_cvtype_item_master_top_menu.xml',
+    'FRQ.xml': 'drawable/ic_cvtype_item_master_top_menu_v2.xml',
+    'XU_.xml': 'drawable/ic_cvtype_item_master_top_menu_v2_cn.xml',
+    'r1D.xml': 'drawable/ic_cvtype_item_master_top_menu_v2_tc.xml',
+    'QIh.xml': 'drawable/ic_cvtype_item_master_v2.xml',
+    'PzF.xml': 'drawable/ic_cvtype_item_master_v2_cn.xml',
+    'mUy.xml': 'drawable/ic_cvtype_item_master_v2_tc.xml',
+    'eWs.xml': 'drawable/ic_cvtype_item_natural.xml',
+    'AKi.xml': 'drawable/ic_cvtype_item_natural_cn.xml',
+    'SXo.xml': 'drawable/ic_cvtype_item_natural_portrait.xml',
+    'cE4.xml': 'drawable/ic_cvtype_item_natural_portrait_cn.xml',
+    'kxu.xml': 'drawable/ic_cvtype_item_natural_portrait_top_menu.xml',
+    'uYE.xml': 'drawable/ic_cvtype_item_natural_portrait_top_menu_cn.xml',
+    'GX7.xml': 'drawable/ic_cvtype_item_natural_top_menu.xml',
+    'gTr.xml': 'drawable/ic_cvtype_item_natural_top_menu_cn.xml',
+    's2c.xml': 'drawable/ic_cvtype_item_natural_top_menu_halo.xml',
+    '11f.xml': 'drawable/ic_cvtype_item_natural_top_menu_halo_cn.xml',
+    'U7A.xml': 'drawable/ic_cvtype_item_other.xml',
+    'jd0.xml': 'drawable/ic_cvtype_item_other_top_menu.xml',
+    'V9y.xml': 'drawable/ic_cvtype_item_other_top_menu_v2.xml',
+    'pPQ.xml': 'drawable/ic_cvtype_item_other_top_menu_v2_cn.xml',
+    'Yci.xml': 'drawable/ic_cvtype_item_other_top_menu_v2_tc.xml',
+    'vA1.xml': 'drawable/ic_cvtype_item_other_v2.xml',
+    'B63.xml': 'drawable/ic_cvtype_item_other_v2_cn.xml',
+    'uR3.xml': 'drawable/ic_cvtype_item_other_v2_tc.xml',
+    'QbO.xml': 'drawable/ic_cvtype_item_street_1.xml',
+    'UL8.xml': 'drawable/ic_cvtype_item_street_1_cn.xml',
+    '3mG.xml': 'drawable/ic_cvtype_item_street_2.xml',
+    'ZoM.xml': 'drawable/ic_cvtype_item_street_2_cn.xml',
+    'Ce6.xml': 'drawable/ic_function_close_group_photo.xml',
+    '-nF.xml': 'drawable/ic_function_open_group_photo.xml',
+    'PPl.xml': 'drawable/ic_long_press_video_lock.xml',
+    'zZQ.xml': 'drawable/ic_menu_picture_pixel_auto.xml',
+    '5kO.xml': 'drawable/ic_mode_dual_video_new.xml',
+    'pDa.xml': 'drawable/ic_mode_id_photo.xml',
+    'tz2.xml': 'drawable/ic_mode_underwater.xml',
+    'Mr5.xml': 'drawable/ic_top_bar_picture_pixel_auto.xml',
+    'T86.xml': 'drawable/ic_top_config_pro_mode_bt2020_off.xml',
+    'JPW.xml': 'drawable/ic_top_config_pro_mode_bt2020_on.xml',
+    'i-T.xml': 'drawable/ic_vector_group_photo_off.xml',
+    '_0X.xml': 'drawable/ic_vector_group_photo_on.xml',
+    '5c2.xml': 'drawable/ic_vector_menu_group_photo_off.xml',
+    '52C.xml': 'drawable/ic_vector_menu_group_photo_on.xml',
+    '9cp.webp': 'drawable/ic_west_coast_princess.webp',
+    'Gu2.webp': 'drawable/ic_west_coast_queen.webp',
+    'itf.xml': 'drawable/id_photo_custom_size_hint.xml',
+    'mGW.webp': 'drawable/newbie_guide_dialog_200m_image.webp',
+    'Rkb.webp': 'drawable/newbie_guide_dialog_ai_pose_image.webp',
+    '7mG.xml': 'drawable/newbie_guide_dialog_button_bg.xml',
+    '7dI.webp': 'drawable/newbie_guide_dialog_idphoto_image.webp',
+    'RFv.xml': 'drawable/newbie_guide_dialog_indicator_selected.xml',
+    'P5w.xml': 'drawable/newbie_guide_dialog_indicator_unselected.xml',
+    'L61.webp': 'drawable/newbie_guide_dialog_legendary_image.webp',
+    '0uD.webp': 'drawable/newbie_guide_dialog_long_press_switch_video_image.webp',
+    'mR7.webp': 'drawable/newbie_guide_dialog_original_style_image_chinese_simplified.webp',
+    '-UC.webp': 'drawable/newbie_guide_dialog_original_style_image_chinese_traditional.webp',
+    'e31.webp': 'drawable/newbie_guide_dialog_original_style_image_english.webp',
+    '6rR.webp': 'drawable/newbie_guide_dialog_portrait_fill_light_image.webp',
+    '531.webp': 'drawable/newbie_guide_dialog_underwater_image.webp',
+    '1dQ.webp': 'drawable/newbie_guide_dialog_upgrade_filter_image.webp',
+    '-EQ.webp': 'drawable/portrait_cv_type_popup_leica.webp',
+    'PBH.webp': 'drawable/portrait_cv_type_popup_leica_cn.webp',
+    '5OX.webp': 'drawable/portrait_cv_type_popup_master.webp',
+    'DuT.webp': 'drawable/portrait_cv_type_popup_master_cn.webp',
+    'uRe.webp': 'drawable/portrait_cv_type_popup_natural.webp',
+    '9Ws.webp': 'drawable/portrait_cv_type_popup_natural_cn.webp'
 }
 
 
 def restore_resource_paths(decoded):
     assets = decoded / "assets/obfu_res/res"
-    (assets / "drawable").mkdir(exist_ok=True)
     for original, rebuilt in ENCRYPTED_DRAWABLES.items():
-        assert (decoded / "res/drawable" / rebuilt).is_file(), rebuilt
-        shutil.copyfile(assets / original, assets / "drawable" / rebuilt)
+        assert (decoded / "res" / rebuilt).is_file(), rebuilt
+        (assets / rebuilt).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(assets / original, assets / rebuilt)
 
 
 def embed_panorama(decoded):
@@ -95,108 +196,110 @@ def add_camera_countdown_permission(decoded):
         manifest.write_text(text.replace(marker, marker + CAMERA_COUNTDOWN_PERMISSION))
 
 # Keep the existing class-presence probe, but do not force Xiaomi audio on MTK.
-AUDIO_OLD = """    if-nez v0, :cond_0
+AUDIO_PATCHES = []
+for register, present, absent in (("v4", 1, 2), ("v1", 4, 5)):
+    old = f"""    if-nez {register}, :cond_{present}
 
-    invoke-static {}, Ll6/a;->e()Z
+    invoke-static {{}}, Lm7/a;->f()Z
 
-    move-result v0
+    move-result {register}
 
-    if-eqz v0, :cond_1
+    if-eqz {register}, :cond_{absent}
 """
-AUDIO_NEW = """    if-eqz v0, :cond_1
-"""
-LISTENER_OLD = """    new-instance v0, LYg/l$a;
+    new = f"    if-eqz {register}, :cond_{absent}\n"
+    AUDIO_PATCHES.append((old, new))
+LISTENER_OLD = """    new-instance v0, Lsq/i$a;
 
-    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+    invoke-direct {v0, p0}, Lsq/i$a;-><init>(Lsq/i;)V
 """
 LISTENER_NEW = """    const/4 v0, 0x0
 """
 # Static vendor capabilities are not capture-request keys, even outside MIUI.
-VENDOR_KEYS_OLD = """    invoke-static {}, Lrk/U;->w()Z
+VENDOR_KEYS_OLD = """    invoke-static {}, LFe/c;->n()Z
 
     move-result p2
 
     if-eqz p2, :cond_1
 
-    invoke-static {p1}, LIg/b;->c"""
+    sget-object p2, Ldq/a;->a:"""
 VENDOR_KEYS_NEW = """    const/4 p2, 0x1
 
     if-eqz p2, :cond_1
 
-    invoke-static {p1}, LIg/b;->c"""
+    sget-object p2, Ldq/a;->a:"""
 # Xiaomi Camera implements this HDR mode as an HEVC session. Keep the stored
 # controls aligned with the effective encoder instead of showing H.264 while
 # the recorder silently selects HEVC.
 VIDEO_ENCODER_HDR_OLD = """:cond_0
-    instance-of v0, p1, Ljava/lang/String;
+    instance-of v1, p2, Ljava/lang/String;
 """
 VIDEO_ENCODER_HDR_NEW = """:cond_0
-    const-string v0, "pref_video_encoder_key"
+    const-string v1, "pref_video_encoder_key"
 
-    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v0
+    move-result v1
 
-    if-eqz v0, :cond_dash_video_encoder
+    if-eqz v1, :cond_dash_video_encoder
 
-    const-string v0, "h265"
+    const-string v1, "h265"
 
-    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v0
+    move-result v1
 
-    if-nez v0, :cond_dash_video_encoder
+    if-nez v1, :cond_dash_video_encoder
 
-    invoke-static {}, LO1/a;->a()LQ1/T0;
+    invoke-static {}, Lh2/a;->a()Ls2/n1;
 
-    move-result-object v0
+    move-result-object v1
 
-    const-class v2, LR1/a;
+    const-class v3, Lt2/a;
 
-    invoke-virtual {v0, v2}, Lqf/b;->v(Ljava/lang/Class;)Ljava/lang/Object;
+    invoke-virtual {v1, v3}, Lii/b;->x(Ljava/lang/Class;)Ljava/lang/Object;
 
-    move-result-object v0
+    move-result-object v1
 
-    check-cast v0, LR1/a;
+    check-cast v1, Lt2/a;
 
-    const/4 v3, 0x0
+    const/4 v4, 0x0
 
-    invoke-virtual {v0, v3}, LR1/a;->t(Z)V
+    invoke-virtual {v1, v4}, Lt2/a;->y(Z)V
 
-    invoke-static {}, Ls4/b;->Vd()LQ1/T0;
+    invoke-virtual {p0}, Lcom/android/camera/fragment/settings/b;->getContraryConfig()Ls2/n1;
 
-    move-result-object v0
+    move-result-object v1
 
-    invoke-virtual {v0, v2}, Lqf/b;->v(Ljava/lang/Class;)Ljava/lang/Object;
+    invoke-virtual {v1, v3}, Lii/b;->x(Ljava/lang/Class;)Ljava/lang/Object;
 
-    move-result-object v0
+    move-result-object v1
 
-    check-cast v0, LR1/a;
+    check-cast v1, Lt2/a;
 
-    invoke-virtual {v0, v3}, LR1/a;->t(Z)V
+    invoke-virtual {v1, v4}, Lt2/a;->y(Z)V
 
     :cond_dash_video_encoder
-    instance-of v0, p1, Ljava/lang/String;
+    instance-of v1, p2, Ljava/lang/String;
 """
-HDR_ENCODER_UI_OLD = """    if-eqz p1, :cond_10
+HDR_ENCODER_UI_OLD = """    if-eqz p1, :cond_b
 
-    invoke-virtual {p0, v3}, Ls4/d;->bj(Ljava/lang/String;)V
+    invoke-direct {p0, v3}, Lcom/android/camera/fragment/settings/CameraCamcorderPreferenceFragment;->updateVideoModeSetting(Ljava/lang/String;)V
 
-    iget-object p0, p0, Ls4/b;->k0:Ls4/p;
+    invoke-direct {p0}, Lcom/android/camera/fragment/settings/CameraCamcorderPreferenceFragment;->dealHDR10Mutex()V
 """
-HDR_ENCODER_UI_NEW = """    if-eqz p1, :cond_10
+HDR_ENCODER_UI_NEW = """    if-eqz p1, :cond_b
 
-    invoke-virtual {p0, v3}, Ls4/d;->bj(Ljava/lang/String;)V
+    invoke-direct {p0, v3}, Lcom/android/camera/fragment/settings/CameraCamcorderPreferenceFragment;->updateVideoModeSetting(Ljava/lang/String;)V
 
     const-string p1, "h265"
 
     const-string v4, "pref_video_encoder_key"
 
-    invoke-virtual {p0, p1, v4}, Ls4/b;->qh(Ljava/lang/Object;Ljava/lang/String;)V
+    invoke-virtual {p0, v4, p1}, Lcom/android/camera/fragment/settings/b;->updateSharePreference(Ljava/lang/String;Ljava/lang/Object;)V
 
-    iget-object p1, p0, Ls4/b;->j0:Landroidx/preference/PreferenceScreen;
+    iget-object p1, p0, Lcom/android/camera/fragment/settings/b;->mPreferenceGroup:Landroidx/preference/PreferenceScreen;
 
-    invoke-virtual {p1, v4}, Landroidx/preference/PreferenceGroup;->c0(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
+    invoke-virtual {p1, v4}, Landroidx/preference/PreferenceGroup;->k0(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
 
     move-result-object p1
 
@@ -206,20 +309,20 @@ HDR_ENCODER_UI_NEW = """    if-eqz p1, :cond_10
 
     check-cast p1, Lcom/android/camera/ui/ValuePreference;
 
-    invoke-virtual {p0, p1}, Ls4/m;->aj(Lcom/android/camera/ui/ValuePreference;)V
+    invoke-virtual {p0, p1}, Lcom/android/camera/fragment/settings/CameraCamcorderPreferenceFragment;->updateValuePreference(Lcom/android/camera/ui/ValuePreference;)V
 
     :cond_dash_hdr_encoder_ui
-    iget-object p0, p0, Ls4/b;->k0:Ls4/p;
+    invoke-direct {p0}, Lcom/android/camera/fragment/settings/CameraCamcorderPreferenceFragment;->dealHDR10Mutex()V
 """
 # Route Xiaomi Camera's stock color-strip countdown callback to DashLED. The
 # explicit receiver is protected by a signature permission in DashLedService.
-COLOR_LIGHT_BRIDGE_OLD = """.method public static a(Landroid/content/Context;I)V
-    .locals 9
+COLOR_LIGHT_BRIDGE_OLD = """.method public static a(Landroid/content/Context;)V
+    .locals 14
 
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 """
-COLOR_LIGHT_BRIDGE_NEW = """.method public static a(Landroid/content/Context;I)V
-    .locals 9
+COLOR_LIGHT_BRIDGE_NEW = """.method public static a(Landroid/content/Context;)V
+    .locals 14
 
     const-string v0, "me.sandai.dashled.permission.CAMERA_COUNTDOWN"
 
@@ -268,14 +371,14 @@ def patch(path, old, new, count):
 
 # Keep internal reset state at zero; clear only the display override.
 BRIGHTNESS_RESETS = (
-    ("smali/o1/g0.smali", "v1, v0", "v0"),
-    ("smali/E5/v.smali", "v3, p0", "p0"),
-    ("smali/o1/m0.smali", "v3, v4", "v4"),
+    ("smali/F1/K2.smali", "v1, v0", "v0"),
+    ("smali/u6/v.smali", "v3, p0", "p0"),
+    ("smali/F1/Y2.smali", "v0, v5", "v5"),
 )
 
 
 def brightness_reset_code(registers, value):
-    call = f"    invoke-static {{{registers}}}, LKg/a;->a(Landroid/hardware/display/DisplayManager;F)V"
+    call = f"    invoke-virtual {{{registers}}}, Landroid/hardware/display/DisplayManager;->setTemporaryAutoBrightnessAdjustment(F)V"
     return call, f"    const/high16 {value}, 0x7fc00000    # Float.NaN\n\n" + call
 
 
@@ -290,18 +393,17 @@ def check(decoded):
     slow_motion.check(decoded)
     for name, registers, value in BRIGHTNESS_RESETS:
         assert (decoded / name).read_text().count(brightness_reset_code(registers, value)[1]) == 1
-    for name in ("smali/o1/g0.smali", "smali/E5/v.smali"):
+    for name in ("smali/F1/K2.smali", "smali/u6/v.smali"):
         assert "0x3f000000    # 0.5f" in (decoded / name).read_text()
     assets = decoded / "assets/obfu_res/res"
     for original, rebuilt in ENCRYPTED_DRAWABLES.items():
-        assert (assets / original).read_bytes() == (assets / "drawable" / rebuilt).read_bytes()
-    audio = (decoded / "smali/r1/a.smali").read_text()
-    listener = (decoded / "smali_classes4/Yg/l.smali").read_text()
-    resources = (decoded / "smali_classes2/Ce/b.smali").read_text()
-    capabilities = (decoded / "smali/b8/c.smali").read_text()
-    preferences = (decoded / "smali/s4/b.smali").read_text()
-    video_preferences = (decoded / "smali/s4/d.smali").read_text()
-    color_light = (decoded / "smali_classes4/Lg/a.smali").read_text()
+        assert (assets / original).read_bytes() == (assets / rebuilt).read_bytes()
+    audio = (decoded / "smali/com/android/camera/module/video/AiAudioController.smali").read_text()
+    listener = (decoded / "smali_classes11/sq/i.smali").read_text()
+    capabilities = (decoded / "smali_classes4/n9/f.smali").read_text()
+    preferences = (decoded / "smali/com/android/camera/fragment/settings/b.smali").read_text()
+    video_preferences = (decoded / "smali/com/android/camera/fragment/settings/CameraCamcorderPreferenceFragment.smali").read_text()
+    color_light = (decoded / "smali_classes11/gq/a.smali").read_text()
     assert VENDOR_KEYS_OLD not in capabilities
     assert capabilities.count(VENDOR_KEYS_NEW) == 1
     assert VIDEO_ENCODER_HDR_OLD not in preferences
@@ -310,14 +412,16 @@ def check(decoded):
     assert video_preferences.count(HDR_ENCODER_UI_NEW) == 1
     assert COLOR_LIGHT_BRIDGE_OLD not in color_light
     assert color_light.count(COLOR_LIGHT_BRIDGE_NEW) == 1
-    assert AUDIO_OLD not in audio
-    assert audio.count("invoke-static {}, Lr1/a;->h()Z") == 2
-    assert audio.count(AUDIO_NEW) == 2
+    for old, new in AUDIO_PATCHES:
+        assert old not in audio
+        assert audio.count(new) == 1
+    for register, (_, new) in zip(("v4", "v1"), AUDIO_PATCHES):
+        probe = f"invoke-static {{}}, LI1/a;->b()Z\n\n    move-result {register}\n\n{new}"
+        assert audio.count(probe) == 1
     assert LISTENER_OLD not in listener
-    assert "const/4 v0, 0x0\n\n    iput-object v0, p0, LYg/l;->p:" in listener
-    assert "invoke-static {v1, v0, v2}, LNd/e;->d(" in resources
+    assert "const/4 v0, 0x0\n\n    iput-object v0, p0, Lsq/i;->r:" in listener
     native = (DEST / "lib64/libcamera_algoup_jni.xiaomi.so").read_bytes()
-    assert native[0x420c:0x4210] == bytes.fromhex("08 a9 40 f9")
+    assert native[0x4210:0x4214] == bytes.fromhex("08 a9 40 f9")
     for name in LIBRARIES:
         assert (DEST / "lib64" / name).is_file()
     assert hashlib.md5(PANORAMA_SPLIT.read_bytes()).hexdigest() == PANORAMA_MD5
@@ -336,17 +440,20 @@ def check(decoded):
     isp = DEST / "lib64/vendor.mediatek.hardware.camera.isphal-V1-ndk.so"
     needed = subprocess.check_output([str(PATCHELF), "--print-needed", str(isp)], text=True)
     assert UNUSED_GRAPHICS not in needed
-    print("Camera patch checks passed (6.3.005550.0).")
+    print("Camera patch checks passed (6.7.000480.0).")
 
 
 def main():
+    global PATCHELF
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("decoded", type=Path)
     parser.add_argument("stock_system_ext", type=Path, nargs="?")
+    parser.add_argument("--patchelf", type=Path, default=PATCHELF)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--restore-resource-paths", action="store_true")
     parser.add_argument("--patch-brightness-reset", action="store_true")
     args = parser.parse_args()
+    PATCHELF = args.patchelf
     if args.patch_brightness_reset:
         patch_brightness_reset(args.decoded)
         check(args.decoded)
@@ -358,12 +465,13 @@ def main():
     if args.check:
         check(args.decoded)
         return
-    patch(args.decoded / "smali/r1/a.smali", AUDIO_OLD, AUDIO_NEW, 2)
-    patch(args.decoded / "smali_classes4/Yg/l.smali", LISTENER_OLD, LISTENER_NEW, 1)
-    patch(args.decoded / "smali/b8/c.smali", VENDOR_KEYS_OLD, VENDOR_KEYS_NEW, 1)
-    patch(args.decoded / "smali/s4/b.smali", VIDEO_ENCODER_HDR_OLD, VIDEO_ENCODER_HDR_NEW, 1)
-    patch(args.decoded / "smali/s4/d.smali", HDR_ENCODER_UI_OLD, HDR_ENCODER_UI_NEW, 1)
-    patch(args.decoded / "smali_classes4/Lg/a.smali", COLOR_LIGHT_BRIDGE_OLD, COLOR_LIGHT_BRIDGE_NEW, 1)
+    for old, new in AUDIO_PATCHES:
+        patch(args.decoded / "smali/com/android/camera/module/video/AiAudioController.smali", old, new, 1)
+    patch(args.decoded / "smali_classes11/sq/i.smali", LISTENER_OLD, LISTENER_NEW, 1)
+    patch(args.decoded / "smali_classes4/n9/f.smali", VENDOR_KEYS_OLD, VENDOR_KEYS_NEW, 1)
+    patch(args.decoded / "smali/com/android/camera/fragment/settings/b.smali", VIDEO_ENCODER_HDR_OLD, VIDEO_ENCODER_HDR_NEW, 1)
+    patch(args.decoded / "smali/com/android/camera/fragment/settings/CameraCamcorderPreferenceFragment.smali", HDR_ENCODER_UI_OLD, HDR_ENCODER_UI_NEW, 1)
+    patch(args.decoded / "smali_classes11/gq/a.smali", COLOR_LIGHT_BRIDGE_OLD, COLOR_LIGHT_BRIDGE_NEW, 1)
     add_camera_countdown_permission(args.decoded)
     restore_resource_paths(args.decoded)
     patch_brightness_reset(args.decoded)
@@ -377,9 +485,9 @@ def main():
             if name == "libcamera_algoup_jni.xiaomi.so":
                 data = source.read_bytes()
                 # Local libgui vtable: +0x150 is connect, +0x158 is detachNextBuffer.
-                assert data[0x420c:0x4210] == bytes.fromhex("08 ad 40 f9")
+                assert data[0x4210:0x4214] == bytes.fromhex("08 ad 40 f9")
                 target.write_bytes(
-                    data[:0x420c] + bytes.fromhex("08 a9 40 f9") + data[0x4210:]
+                    data[:0x4210] + bytes.fromhex("08 a9 40 f9") + data[0x4214:]
                 )
             else:
                 shutil.copyfile(source, target)

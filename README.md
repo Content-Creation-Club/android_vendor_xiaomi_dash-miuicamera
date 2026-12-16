@@ -6,10 +6,10 @@ Aperture, hate it.
 
 ## Version
 
-- Extracted from: `OS3.0.305.0.WPLCNXM`
-- Vendor: Modifications, no necessary.
+- Extracted from: `OS4.0.4.0.XPLCNXM`
+- Vendor/odm baseline: `OS4.0.4.0.XPLCNXM`
 - Inputs: 
-  * MiuiCamera `6.3.005550.0` (`630055500`)
+  * MiuiCamera `6.7.000480.0` (`670004800`)
   * panorama `8.4.1@17`
 
 ## Build
@@ -25,13 +25,13 @@ Map this repository to `vendor/xiaomi/dash-miuicamera`:
 ```
 
 ```sh
-python3 vendor/xiaomi/dash-miuicamera/tools/fetch-inputs.py
+python3 vendor/xiaomi/dash-miuicamera/tools/fetch-inputs.py --firmware /path/to/OS4-firmware
 python3 vendor/xiaomi/dash-miuicamera/tools/build.py
 ```
 
-The Release provides two unmodified stock APKs and a ZIP of six unmodified
-camera libraries from OS3.0.305.0.WPLCNXM `system_ext/lib64`. The scripts
-verify and unpack them, then patch the libraries into `prebuilts/lib64`.
+The script extracts Camera from OS4 `product.img` and six libraries from
+`system_ext.img`. Panorama remains the stock `8.4.1@17` split. Inputs are
+verified before the libraries are patched into `prebuilts/lib64`.
 
 The device product may include the integration conditionally:
 
@@ -51,17 +51,18 @@ Platform signature is used automatically when built as part of your ROM.
 
 This port builds on the `onyx` camera integration and `dash` port, adapting selected configuration and blob fixes. 
 
-Python build and patch tooling was written for the OS3.0.305 camera revision. 
+Python build and patch tooling is adapted to the OS4 6.7 camera revision.
 
-## Working
+## Ported changes
+
+OS4 capture and Gallery editing need device verification.
 
 - [x] MTK ISP dependency closure
 - [x] Obfuscated resource restoration
 - [x] HDR encoder state correction
-- [x] 50MP
+- [x] 50MP private-stream privilege
 - [x] Panorama fusion
-- [x] 120/240/960 FPS slow-motion
-- [x] 120/240 FPS slow-motion Gallery editing (Google Photos tested)
+- [x] 120/240 FPS timeline correction; 960 FPS encoder chroma-order correction
 - [x] Brightness fix (affecting my device tree builds)
 - [x] [DashLED](https://github.com/YorokobiMaster/android_device_xiaomi_dash/tree/lineage-23.2/dashled) countdown bridge support
 

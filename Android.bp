@@ -6,7 +6,7 @@ android_app_import {
     certificate: "platform",
     privileged: true,
     system_ext_specific: true,
-    optional_uses_libs: ["miui-cameraopt"],
+    optional_uses_libs: ["miui-cameraopt", "com.android.extensions.appfunctions"],
     dex_preopt: { enabled: false },
 }
 
